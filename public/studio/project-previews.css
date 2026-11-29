@@ -1,7 +1,7 @@
 [data-project-layout] > :is(.projects-heading, .orbit, .orbit-hint) {display: none;}
 .project-preview {
-  --project-line: #edeee55c;
-  --project-muted: #edeee5ba;
+  --project-line: #f3f4ee5c;
+  --project-muted: #f3f4eeba;
   position: absolute;
   inset: max(104px, 15svh) clamp(22px, 6.4vw, 116px) 106px;
   max-width: 1460px;
@@ -60,7 +60,7 @@
   font-size: clamp(13px, 1.3vw, 17px);
   line-height: 1.35;
 }
-.project-preview__entry:is(:hover, :focus-visible) {background: #edeee510;}
+.project-preview__entry:is(:hover, :focus-visible) {background: #f3f4ee10;}
 .project-preview__entry:focus-visible,
 .project-preview__tile:focus-visible {outline-offset: -2px;}
 
@@ -82,7 +82,7 @@
   gap: 11px;
   padding: clamp(11px, 1.7vw, 23px);
 }
-.project-preview__tile:hover {background: #edeee510;}
+.project-preview__tile:hover {background: #f3f4ee10;}
 .project-preview__tile .project-preview__art {
   grid-area: art;
   display: grid;
@@ -197,7 +197,7 @@
 
 @media (max-width: 600px) {
   .project-preview--carousel {
-    --project-muted: #edeee5db;
+    --project-muted: #f3f4eedb;
     inset-block: max(102px, 14svh) 100px;
     align-content: safe center;
     gap: clamp(16px, 2.8svh, 24px);

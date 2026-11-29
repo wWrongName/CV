@@ -42,7 +42,7 @@ export function mountResearchScene(canvas, reducedMotion, readStep) {
     const gap = .48 + .34 * Math.max(0, 1 - Math.abs(1 - stage));
 
     context.clearRect(0, 0, width, height);
-    context.fillStyle = '#edeee5';
+    context.fillStyle = '#f3f4ee';
     context.textAlign = 'center';
     context.textBaseline = 'middle';
     context.font = `600 ${Math.max(4.5, scale * .097)}px ui-monospace, monospace`;

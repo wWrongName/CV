@@ -3,23 +3,23 @@ import {mountSceneInput} from './scene-input.js';
 const tierOffsets = [[-.34, -.42, .16], [.25, .14, -.14], [.49, .78, -.09]];
 const bounds = {x: 1.55, y: .235, z: .93};
 const surface = {
-  side: [':', '#edeee56b'],
-  front: [':', '#edeee59e'],
-  slot: ['.', '#edeee56b'],
-  vent: ['x', '#edeee59e'],
-  top: ['x', '#edeee5cc'],
-  topGrain: ['+', '#edeee5cc'],
-  edge: ['+', '#edeee5'],
-  indicator: ['*', '#edeee5'],
+  side: [':', '#f3f4ee6b'],
+  front: [':', '#f3f4ee9e'],
+  slot: ['.', '#f3f4ee6b'],
+  vent: ['x', '#f3f4ee9e'],
+  top: ['x', '#f3f4eecc'],
+  topGrain: ['+', '#f3f4eecc'],
+  edge: ['+', '#f3f4ee'],
+  indicator: ['*', '#f3f4ee'],
 };
 
 const touchSurface = {
-  side: [':', '#edeee598'],
-  front: [':', '#edeee5c7'],
-  slot: ['.', '#edeee598'],
-  vent: ['x', '#edeee5c7'],
-  top: ['x', '#edeee5eb'],
-  topGrain: ['+', '#edeee5eb'],
+  side: [':', '#f3f4ee98'],
+  front: [':', '#f3f4eec7'],
+  slot: ['.', '#f3f4ee98'],
+  vent: ['x', '#f3f4eec7'],
+  top: ['x', '#f3f4eeeb'],
+  topGrain: ['+', '#f3f4eeeb'],
   edge: surface.edge,
   indicator: surface.indicator,
 };

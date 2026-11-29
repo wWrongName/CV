@@ -334,7 +334,7 @@ function startHead() {
       modelUrl: new URL('./sculpt/head-study.glb?v=studio-1', import.meta.url).href,
       expressionsUrl: new URL('./sculpt/expressions.json', import.meta.url).href,
       cellSize: touchPointer ? 4.7 : 5.4,
-      ink: '#edeee5',
+      ink: '#f3f4ee',
       view: coverView,
       autoRotate: false,
       pointerRotation: false,

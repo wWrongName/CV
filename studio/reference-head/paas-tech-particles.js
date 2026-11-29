@@ -42,7 +42,7 @@ export function mountTechParticles(map, reducedMotion, initialIndex, labels) {
     context.textAlign = 'center';
     context.textBaseline = 'middle';
     context.font = `${touch ? 700 : 600} ${step * (touch ? 1.32 : 1.12)}px ui-monospace, monospace`;
-    context.fillStyle = '#edeee5';
+    context.fillStyle = '#f3f4ee';
     const radiusX = width / 2 - step;
     const radiusY = Math.min(centerY, height - centerY, wordHeight * 1.32) - step;
     current = Array.from({length: Math.max(from.length, target.length)}, (_, i) => {

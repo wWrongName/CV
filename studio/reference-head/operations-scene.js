@@ -73,7 +73,7 @@ export function mountOperationsScene(canvas, reducedMotion, readStep) {
     context.textAlign = 'center';
     context.textBaseline = 'middle';
     context.font = `${touch ? 700 : 600} ${Math.max(5, Math.min(11, scale * .126))}px ui-monospace, monospace`;
-    context.fillStyle = '#edeee5';
+    context.fillStyle = '#f3f4ee';
 
     for (let segment = 0; segment < icons.length - 1; segment++) {
       const from = width * (segment + .5) / icons.length;

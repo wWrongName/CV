@@ -61,7 +61,7 @@ export function mountStudioProcessScene(canvas, reducedMotion, readStep) {
 
     context.clearRect(0, 0, width, height);
     context.font = `${touch ? 700 : 600} ${cell}px ui-monospace, monospace`;
-    context.fillStyle = '#edeee5';
+    context.fillStyle = '#f3f4ee';
     context.textAlign = 'center';
     context.textBaseline = 'middle';
 

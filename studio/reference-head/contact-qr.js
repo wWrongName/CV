@@ -86,7 +86,7 @@ export function animateContactQr(canvas, dialog, reducedMotion) {
     const brush = stamp.getContext('2d');
     for (const [index, glyph] of [...denseGlyphs].entries()) {
       brush.font = '900 24px monospace';
-      brush.fillStyle = brush.strokeStyle = '#edeee5';
+      brush.fillStyle = brush.strokeStyle = '#f3f4ee';
       brush.lineWidth = 3;
       const metrics = brush.measureText(glyph);
       const width = metrics.actualBoundingBoxLeft + metrics.actualBoundingBoxRight;
@@ -109,7 +109,7 @@ export function animateContactQr(canvas, dialog, reducedMotion) {
         x - tile / 2, y - tile / 2, tile, tile);
     }
   } else {
-    setGlyphStyle(context, glyphSize, '#edeee5');
+    setGlyphStyle(context, glyphSize, '#f3f4ee');
     for (const [x, y, glyph, opacity] of qrGlyphs) {
       context.globalAlpha = opacity;
       context.fillText(glyph, x, y, cell / 2);
@@ -161,7 +161,7 @@ export function animateContactQr(canvas, dialog, reducedMotion) {
     brush.clearRect(0, 0, width, height);
     const rect = canvas.getBoundingClientRect();
     const scale = rect.width / size;
-    setGlyphStyle(brush, glyphSize * scale, '#edeee5');
+    setGlyphStyle(brush, glyphSize * scale, '#f3f4ee');
     for (const [x, y, fromX, fromY, delay, glyph, opacity] of particles) {
       const t = Math.max(0, (progress - delay) / (1 - delay));
       const remaining = (1 - t) ** 3;
