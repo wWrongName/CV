@@ -66,7 +66,7 @@ export function mountEditorialScene(canvas, reducedMotion, readIndex, readVersio
     const sweep = (seconds * 9) % 42 - 6;
 
     ctx.clearRect(0, 0, width, height);
-    ctx.fillStyle = '#f3f4ee';
+    ctx.fillStyle = '#edeee5';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     const versions = readVersions();

@@ -125,7 +125,7 @@ function drawConnections(context, labels, centerX, centerY, scale, view, elapsed
     const endY = centerY - (localY * cosPitch - (localX * sinYaw + frontZ * cosYaw) * sinPitch) * scale;
     const bend = x + (endX - x) * .32;
 
-    context.strokeStyle = active ? '#f3f4ee7f' : '#f3f4ee2d';
+    context.strokeStyle = active ? '#edeee57f' : '#edeee52d';
     context.lineWidth = 1;
     context.setLineDash([2, 3]);
     context.beginPath();
@@ -134,7 +134,7 @@ function drawConnections(context, labels, centerX, centerY, scale, view, elapsed
     context.lineTo(endX, endY);
     context.stroke();
     context.setLineDash([]);
-    context.fillStyle = active ? '#f3f4eebd' : '#f3f4ee49';
+    context.fillStyle = active ? '#edeee5bd' : '#edeee549';
     context.fillRect(endX - 1, endY - 1, 2, 2);
 
     if (reducedMotion || !active) return;
@@ -142,7 +142,7 @@ function drawConnections(context, labels, centerX, centerY, scale, view, elapsed
     if (progress >= 1) return;
     const t = progress ** 1.55;
     context.globalAlpha = Math.sin(progress * Math.PI) * .85;
-    context.fillStyle = '#f3f4ee';
+    context.fillStyle = '#edeee5';
     const signalX = x + (endX - x) * t;
     const signalY = y + (endY - y) * Math.max(0, (t - .32) / .68);
     context.fillRect(signalX - 1, signalY - 1, 2, 2);
@@ -202,7 +202,7 @@ export function mountDeliveryObject(hub, reducedMotion, readStage) {
 
     context.clearRect(0, 0, width, height);
     drawConnections(context, labels, centerX, centerY, scale, view, now - stageStarted, stage, reducedMotion);
-    context.fillStyle = '#f3f4ee';
+    context.fillStyle = '#edeee5';
     drawBadge(context, centerX, centerY, scale, size, view);
     if (!reducedMotion) schedule();
   }

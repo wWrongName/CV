@@ -67,7 +67,7 @@ export function mountStudioMark(canvas, reducedMotion) {
     context.font = `600 ${cell * 1.25}px ui-monospace, monospace`;
     context.textBaseline = 'middle';
     context.textAlign = 'center';
-    context.fillStyle = '#f3f4ee';
+    context.fillStyle = '#edeee5';
 
     for (let row = 0; (row + .5) * cell < height; row++) {
       const py = (row + .5) * cell;

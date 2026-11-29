@@ -60,7 +60,7 @@ export function mountRequestScene(canvas, reducedMotion, readStep) {
       : progress * 5.5 - 2.75;
 
     context.clearRect(0, 0, width, height);
-    context.fillStyle = '#f3f4ee';
+    context.fillStyle = '#edeee5';
     context.textAlign = 'center';
     context.textBaseline = 'middle';
     context.font = `${touch ? 700 : 600} ${Math.max(5, scale * .13)}px ui-monospace, monospace`;
