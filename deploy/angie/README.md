@@ -61,5 +61,24 @@ sudo openssl x509 -in /var/lib/angie/acme/wwncv/certificate.pem -noout -dates -i
 ```
 
 Back up `/var/lib/angie/acme/` securely to preserve the ACME account and keys.
-Never commit that directory or private keys. Access logs are disabled; error
-logs may contain request details and should be handled as operational data.
+Never commit that directory or private keys. General access logs are disabled.
+Error logs may contain request details and should be handled as operational data.
+
+## Daily unique visits
+
+The canonical host records the date of the first successful HTML visit per
+browser per UTC day. The same day marker is used by all browsers. The dedicated
+log is rotated by the Angie package. A timer copies just the daily totals into
+the site's existing Docker volume and retains up to 90 days.
+
+Install the collector on the reverse proxy host after enabling the new virtual
+host config. Set the start date to the first UTC day the visit log was active.
+
+```sh
+sudo install -D -m 0644 collect-visits.py /usr/local/lib/wwn/collect-visits.py
+sudo install -m 0644 wwn-visit-counts.service wwn-visit-counts.timer /etc/systemd/system/
+printf 'VISIT_COUNTS_SINCE=%s\n' 2026-12-03 | sudo tee /etc/wwn-visit-counts.conf
+sudo systemctl daemon-reload
+sudo systemctl start wwn-visit-counts.service
+sudo systemctl enable --now wwn-visit-counts.timer
+```

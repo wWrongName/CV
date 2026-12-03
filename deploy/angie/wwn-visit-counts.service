@@ -1,0 +1,8 @@
+[Unit]
+Description=Publish WWN daily visit counts for the admin dashboard
+After=docker.service angie.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/wwn-visit-counts.conf
+ExecStart=/usr/bin/python3 /usr/local/lib/wwn/collect-visits.py $VISIT_COUNTS_SINCE

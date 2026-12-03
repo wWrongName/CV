@@ -2,6 +2,7 @@ import { cookies, headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { adminConfig, allowedAdminRequest, sessionCookie, validSession } from "@/lib/server/admin-auth";
 import { readMetrics, type EventKind, type EventRow } from "@/lib/server/storage";
+import { readVisitCounts } from "@/lib/server/visit-counts";
 import { readVpnSettings } from "@/lib/server/vpn-settings";
 import { VpnSettingsForm } from "@/components/admin/vpn-settings-form";
 import { AccessInvitations } from "@/components/admin/access-invitations";
@@ -32,21 +33,33 @@ export default async function AdminPage({ params, searchParams }: { params: Prom
   const days = [7, 30, 90].includes(Number(query.days)) ? Number(query.days) : 30;
   const rows = readMetrics(days);
   const total = (kind: EventKind) => rows.filter(row => row.kind === kind).reduce((sum, row) => sum + row.count, 0);
-  const daily = Array.from({ length: days }, (_, index) => {
-    const day = new Date(Date.now() - (days - index - 1) * 86400000).toISOString().slice(0, 10);
-    return { day, count: rows.filter(row => row.day === day && row.kind === "page_view").reduce((sum, row) => sum + row.count, 0) };
-  });
+  const visits = readVisitCounts();
+  const now = Date.now();
+  const daily = visits ? Array.from({ length: days }, (_, index) => {
+    const day = new Date(now - (days - index - 1) * 86400000).toISOString().slice(0, 10);
+    return { day, count: visits.counts[day] ?? 0 };
+  }).filter(({ day }) => day >= visits.since && day <= visits.through) : [];
+  const visitTotal = daily.reduce((sum, day) => sum + day.count, 0);
   const peak = Math.max(1, ...daily.map(day => day.count));
   return <main className="admin-dashboard">
     <header className="admin-header"><div><div className="eyebrow">ИВАН ВЕЛИЧКО / САЙТ</div><h1>Статистика</h1></div><nav><a href="/ru">Открыть сайт ↗</a><form method="post" action={`${base}/logout`}><button className="admin-button secondary" type="submit">Выйти</button></form></nav></header>
     <nav className="vpn-settings-nav"><a href="#access-invitations">Доступ сотрудникам</a></nav>
     <div className="admin-toolbar"><p>События за последние {days} дней · UTC</p><form method="get"><label htmlFor="days">Период</label><select id="days" name="days" defaultValue={days}><option value="7">7 дней</option><option value="30">30 дней</option><option value="90">90 дней</option></select><button type="submit" className="admin-button secondary">Показать</button></form></div>
     {process.env.ANALYTICS_ENABLED !== "true" && <p className="admin-notice">Сбор статистики выключен в настройках сервера.</p>}
-    <section className="admin-totals" aria-label="Основные показатели">{([ ["Просмотры страниц", "page_view"], ["Открытия проектов", "project_open"], ["Нажатия «Скачать PDF»", "pdf_download"] ] as const).map(([label, kind]) => <div key={kind}><span>{label}</span><strong>{total(kind).toLocaleString("ru-RU")}</strong></div>)}</section>
-    <section className="admin-panel"><h2>Просмотры по дням</h2><div className="admin-days">{daily.map(({ day, count }) => <div key={day}><time dateTime={day}>{day.slice(5).split("-").reverse().join(".")}</time><progress max={peak} value={count} aria-label={`${day}: ${count} просмотров`} /><span>{count}</span></div>)}</div></section>
-    <div className="admin-grid"><Breakdown title="Страницы" kind="page_view" rows={rows}/><Breakdown title="Проекты" kind="project_open" rows={rows}/><Breakdown title="PDF по языкам" kind="pdf_download" rows={rows}/></div>
+    <section className="admin-totals" aria-label="Основные показатели">
+      <div><span>Уникальные визиты</span><strong>{daily.length ? visitTotal.toLocaleString("ru-RU") : "—"}</strong></div>
+      {([["Открытия проектов", "project_open"], ["Нажатия «Скачать PDF»", "pdf_download"]] as const).map(([label, kind]) =>
+        <div key={kind}><span>{label}</span><strong>{total(kind).toLocaleString("ru-RU")}</strong></div>)}
+    </section>
+    <section className="admin-panel">
+      <h2>Уникальные визиты по дням</h2>
+      {daily.length ? <div className="admin-days">{daily.map(({ day, count }) =>
+        <div key={day}><time dateTime={day}>{day.slice(5).split("-").reverse().join(".")}</time><progress max={peak} value={count} aria-label={day + ": " + count + " уникальных визитов"} /><span>{count}</span></div>
+      )}</div> : <p className="admin-muted">Данные счётчика пока недоступны.</p>}
+    </section>
+    <div className="admin-grid"><Breakdown title="Проекты" kind="project_open" rows={rows}/><Breakdown title="PDF по языкам" kind="pdf_download" rows={rows}/></div>
     <VpnSettingsForm settings={readVpnSettings()} base={base} saved={query.vpnSaved} error={query.vpnError} />
     <AccessInvitations base={base} invitations={listAccessInvitations()} />
-    <footer className="admin-footnote">Считаются события, а не уникальные люди. PDF — нажатия кнопки, не подтверждение загрузки файла. Без tracking cookies и хранения IP; данные хранятся 365 дней. Сессия завершается после 30 минут бездействия или через 8 часов после входа.</footer>
+    <footer className="admin-footnote">Визиты считаются по дневной cookie-отметке браузера. За период суммируются дневные значения. Счётчик визитов хранит только дневные числа. Показатель PDF отражает нажатия кнопки. Сессия завершается после 30 минут бездействия или через 8 часов после входа.</footer>
   </main>;
 }
