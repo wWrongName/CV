@@ -15,6 +15,7 @@ LOG_FILE = Path("/var/log/angie/wwn-daily-visits.log")
 
 def read_visit_logs(log_file, first_day, today):
     counts = Counter()
+    bots = Counter()
     seen = set()
     for path in [log_file, *sorted(log_file.parent.glob(log_file.name + ".[0-9]*"))]:
         opener = gzip.open if path.suffix == ".gz" else open
@@ -31,32 +32,35 @@ def read_visit_logs(log_file, first_day, today):
                 continue
             seen.add(identity)
             for line in stream:
-                day = line.rstrip("\n")
-                if len(day) != 10 or date.fromisoformat(day).isoformat() != day:
+                day, separator, bot = line.rstrip("\n").partition(" ")
+                if len(day) != 10 or date.fromisoformat(day).isoformat() != day or (separator and bot not in {"0", "1"}):
                     raise ValueError(f"Unexpected visit record in {path}")
                 if first_day <= day <= today:
                     counts[day] += 1
-    return counts
+                    if separator:
+                        bots[day] += int(bot)
+    return counts, bots
 
 
-def publish_counts(volume, since, today, counts):
+def publish_counts(volume, since, today, counts, bots):
     target = volume / "daily-visits.json"
     try:
-        previous = json.loads(target.read_text())["counts"]
+        previous = json.loads(target.read_text())
     except FileNotFoundError:
         previous = {}
     # Re-reading a rotated log must neither double-count nor erase days whose
     # raw records have already expired.
-    for day, count in previous.items():
-        if since <= day <= today:
-            counts[day] = max(counts[day], count)
+    for key, daily_counts in (("counts", counts), ("botCounts", bots)):
+        for day, count in previous.get(key, {}).items():
+            if since <= day <= today:
+                daily_counts[day] = max(daily_counts[day], count)
 
     owner = volume.stat()
     with tempfile.NamedTemporaryFile(mode="w", dir=volume, delete=False) as output:
         temporary = Path(output.name)
         try:
             os.fchown(output.fileno(), owner.st_uid, owner.st_gid)
-            json.dump({"since": since, "through": today, "counts": dict(counts)}, output)
+            json.dump({"since": since, "through": today, "counts": dict(counts), "botCounts": dict(bots)}, output)
             output.flush()
             os.replace(temporary, target)
         finally:
@@ -73,8 +77,8 @@ def main():
         ["/usr/bin/docker", "volume", "inspect", "-f", "{{.Mountpoint}}", "resume-site_site-data"],
         text=True,
     ).strip())
-    counts = read_visit_logs(LOG_FILE, since, today.isoformat())
-    publish_counts(volume, since, today.isoformat(), counts)
+    counts, bots = read_visit_logs(LOG_FILE, since, today.isoformat())
+    publish_counts(volume, since, today.isoformat(), counts, bots)
 
 
 if __name__ == "__main__":

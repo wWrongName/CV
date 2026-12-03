@@ -40,6 +40,8 @@ export default async function AdminPage({ params, searchParams }: { params: Prom
     return { day, count: visits.counts[day] ?? 0 };
   }).filter(({ day }) => day >= visits.since && day <= visits.through) : [];
   const visitTotal = daily.reduce((sum, day) => sum + day.count, 0);
+  const botDays = daily.filter(({ day }) => visits && Object.hasOwn(visits.botCounts, day));
+  const botTotal = botDays.reduce((sum, { day }) => sum + (visits?.botCounts[day] ?? 0), 0);
   const peak = Math.max(1, ...daily.map(day => day.count));
   return <main className="admin-dashboard">
     <header className="admin-header"><div><div className="eyebrow">ИВАН ВЕЛИЧКО / САЙТ</div><h1>Статистика</h1></div><nav><a href="/ru">Открыть сайт ↗</a><form method="post" action={`${base}/logout`}><button className="admin-button secondary" type="submit">Выйти</button></form></nav></header>
@@ -47,7 +49,8 @@ export default async function AdminPage({ params, searchParams }: { params: Prom
     <div className="admin-toolbar"><p>События за последние {days} дней · UTC</p><form method="get"><label htmlFor="days">Период</label><select id="days" name="days" defaultValue={days}><option value="7">7 дней</option><option value="30">30 дней</option><option value="90">90 дней</option></select><button type="submit" className="admin-button secondary">Показать</button></form></div>
     {process.env.ANALYTICS_ENABLED !== "true" && <p className="admin-notice">Сбор статистики выключен в настройках сервера.</p>}
     <section className="admin-totals" aria-label="Основные показатели">
-      <div><span>Уникальные визиты</span><strong>{daily.length ? visitTotal.toLocaleString("ru-RU") : "—"}</strong></div>
+      <div><span>Уникальные визиты</span><strong>{daily.length ? visitTotal.toLocaleString("ru-RU") : "—"}{botDays.length > 0 &&
+        <span> (боты: {botTotal.toLocaleString("ru-RU")})</span>}</strong></div>
       {([["Открытия проектов", "project_open"], ["Нажатия «Скачать PDF»", "pdf_download"]] as const).map(([label, kind]) =>
         <div key={kind}><span>{label}</span><strong>{total(kind).toLocaleString("ru-RU")}</strong></div>)}
     </section>
@@ -60,6 +63,6 @@ export default async function AdminPage({ params, searchParams }: { params: Prom
     <div className="admin-grid"><Breakdown title="Проекты" kind="project_open" rows={rows}/><Breakdown title="PDF по языкам" kind="pdf_download" rows={rows}/></div>
     <VpnSettingsForm settings={readVpnSettings()} base={base} saved={query.vpnSaved} error={query.vpnError} />
     <AccessInvitations base={base} invitations={listAccessInvitations()} />
-    <footer className="admin-footnote">Визиты считаются по дневной cookie-отметке браузера. За период суммируются дневные значения. Счётчик визитов хранит только дневные числа. Показатель PDF отражает нажатия кнопки. Сессия завершается после 30 минут бездействия или через 8 часов после входа.</footer>
+    <footer className="admin-footnote">Визиты считаются по дневной cookie-отметке браузера. За период суммируются дневные значения. Боты входят в общее число и определяются по User-Agent с момента включения распознавания. Счётчик визитов хранит только дневные числа. Показатель PDF отражает нажатия кнопки. Сессия завершается после 30 минут бездействия или через 8 часов после входа.</footer>
   </main>;
 }

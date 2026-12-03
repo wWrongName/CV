@@ -67,8 +67,9 @@ Error logs may contain request details and should be handled as operational data
 ## Daily unique visits
 
 The canonical host records the date of the first successful HTML visit per
-browser per UTC day. The same day marker is used by all browsers. The dedicated
-log is rotated by the Angie package. A timer copies just the daily totals into
+browser per UTC day and a flag for known bots based on the request User-Agent.
+The same day marker is used by all browsers. The dedicated log stores neither
+User-Agent nor IP and is rotated by the Angie package. A timer copies just the daily totals into
 the site's existing Docker volume and retains up to 90 days.
 
 Install the collector on the reverse proxy host after enabling the new virtual
