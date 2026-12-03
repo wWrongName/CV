@@ -880,9 +880,6 @@
 .contact-channel:hover strong {text-decoration: underline; text-underline-offset: 4px;}
 .contact-qr {display: grid; justify-items: center; width: min(100%, clamp(212px, 35svh, 320px));}
 .contact-qr canvas {display: block; width: 100%; height: auto; aspect-ratio: 1;}
-.contact-qr--settled canvas {
-  filter: drop-shadow(1px 2px 0 #091c9c88) drop-shadow(2px 4px 5px #091a9d4a);
-}
 #document-dialog:has(.contact-view) {
   --document-back-offset: max(clamp(30px, 7svh, 82px), env(safe-area-inset-bottom));
   display: grid;
