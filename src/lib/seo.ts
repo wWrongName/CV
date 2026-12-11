@@ -3,7 +3,7 @@ import type { Locale } from "@/lib/i18n";
 import type { SectionId } from "@/lib/workshop/sections";
 
 export const siteUrl = "https://wwnsolution.com";
-export const siteName = "WWN - IT solutions";
+export const siteName = "WWN IT Solutions";
 type PageId = SectionId | "home";
 const copy: Record<Locale, Record<PageId, [string, string]>> = {
   en: {
@@ -34,6 +34,7 @@ export function pageAlternates(locale: Locale, section: PageId = "home") {
   const suffix = section === "home" ? "" : `/${section}`;
   return { canonical: `${siteUrl}/${locale}${suffix}`, languages: {
     ru: `${siteUrl}/ru${suffix}`, en: `${siteUrl}/en${suffix}`,
+    ...(section === "home" ? { "x-default": siteUrl + "/" } : {}),
   } };
 }
 
